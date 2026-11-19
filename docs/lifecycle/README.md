@@ -529,3 +529,5 @@ Ejemplos:
 - en `Scavenge`, tratar `gascan_pour_completed` como señal autoritativa de progreso de objetivo por jugador
 - en `Versus`, preferir señales de match-live o readyup sobre “la ronda ya existe”
 - en `Coop`, preferir señales de fallo o transición antes que asumir semánticas competitivas
+
+Consulta la [integración con Confogl y ReadyUp](competitive.md).

@@ -271,9 +271,8 @@ Esto permite modelar:
 
 El daño que causa el Tank a survivors pertenece a la sesión y al controlador;
 el daño que recibe el Tank pertenece al bloque `combat` del survivor. La ruta
-terminal del Tank todavía usa una captura previa del hook y requiere la
-correlación operativa prevista en el [plan](l4d2-player-stats-refactor-plan.md)
-antes de declararse equivalente.
+terminal del Tank usa la [correlación de señales](../architecture/tank-damage.md)
+para aplicar la salud previa una sola vez por impacto corroborado.
 
 ## scavenge
 
