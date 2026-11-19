@@ -91,7 +91,7 @@ rama hasta contrastarla en SRCDS y decidir explícitamente si se corrige.
 
 Para debugging del contrato real existe también un probe opcional en:
 
-- [l4d2_player_stats_api.sp](../addons/sourcemod/scripting/l4d2_player_stats_api.sp)
+- [l4d2_player_stats_api.sp](../../addons/sourcemod/scripting/l4d2_player_stats_api.sp)
 
 Ese plugin no forma parte del artefacto principal. Solo consume la API pública y
 exporta snapshots finalizados a logs.
@@ -124,7 +124,7 @@ ronda actual antes de aplicarlo. Una restauración ya consumida no vuelve a
 sumarse al total. En SRCDS se observaron aplicación síncrona con
 `Plugin_Continue` y `Plugin_Handled`, veto sin aplicación manual y restauración
 tardía con consumo único del ID. Son casos concretos, no la matriz completa de
-reentradas; véase el [smoke](l4d2-player-stats-smoke.md).
+reentradas; véase el [smoke](../diagnostics/README.md).
 
 ## First KV Scope
 
@@ -572,7 +572,7 @@ round
             "identity"
             {
                 "userid"                "41"
-                "name"                  "Lechuga"
+                "name"                  "Jugador A"
                 "accountid"             "123456"
                 "bot"                   "0"
                 "team"                  "1"
@@ -592,7 +592,7 @@ player
     "identity"
     {
         "userid"                "41"
-        "name"                  "Lechuga"
+        "name"                  "Jugador A"
         "accountid"             "123456"
         "bot"                   "0"
         "team"                  "1"
@@ -707,3 +707,5 @@ Por eso el contrato recomendado es:
 Estos son los puntos que todavía conviene seguir refinando sobre la implementación actual:
 
 - si `support`, `items` y `utils` conviene mantenerlos separados o condensar parte de esos datos en una vista más compacta
+
+Consulta el [modelo de datos](data-model.md).

@@ -4,8 +4,8 @@
 
 Este documento describe el ciclo de vida operativo de un servidor competitivo de Left 4 Dead 2 a partir de la lectura de dos plugins base:
 
-- `C:\GitHub\L4D2-Competitive-Rework\addons\sourcemod\scripting\confoglcompmod.sp`
-- `C:\GitHub\L4D2-Competitive-Rework\addons\sourcemod\scripting\readyup.sp`
+- `confoglcompmod.sp`
+- `readyup.sp`
 
 El primero actúa como base arquitectónica para cargar el modo competitivo y aplicar reglas. El segundo controla el inicio de cada mitad de la partida mediante el flujo de ready-up.
 
@@ -62,17 +62,10 @@ sm_forcematch zonemod c5m1_waterfront
 El argumento `<config>` apunta a un subdirectorio dentro de:
 
 ```text
-C:\GitHub\L4D2-Competitive-Rework\cfg\cfgogl
+cfg/cfgogl/
 ```
 
-En este repositorio existen modos como:
-
-- `zonemod`
-- `zoneretro`
-- `eq`
-- `nextmod`
-- `pmelite`
-- variantes `1v1`, `2v2`, `3v3`
+El conjunto de configuraciones depende de cada instalación de Confogl.
 
 ### Resolución de rutas de config
 

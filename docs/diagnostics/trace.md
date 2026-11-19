@@ -1,6 +1,6 @@
 # Cobertura de traza
 
-La cobertura instrumentada incluye entradas de daño, correlación D2 y resolución de cierre E2 descritas abajo. Es parcial: no afirma que todas las fronteras externas estén instrumentadas ni que los identificadores prueben por sí solos el orden de callbacks en SRCDS. La evidencia de runtime observada y sus límites están en el [registro de smoke](l4d2-player-stats-smoke.md).
+La cobertura instrumentada incluye entradas de daño, correlación de daño terminal y resolución de cierre de ronda descritas abajo. Es parcial: no afirma que todas las fronteras externas estén instrumentadas ni que los identificadores prueben por sí solos el orden de callbacks en SRCDS. La evidencia de runtime observada y sus límites están en el [registro de smoke](README.md).
 
 ## Semántica
 
@@ -33,10 +33,10 @@ Los resultados contienen `source`, IDs de traza, etapa, consumidor y razón; no 
 
 ## Cobertura y límites pendientes
 
-La correlación D2 y sus razones de resolución están instrumentadas. El smoke observó golpes Tank ordinarios, incapacitantes y mortales; se enlazaron señales con `damageId` y se verificaron aplicación única y los campos públicos indicados. Aún faltan hittable, transferencia durante impacto, víctima ya incapacitada, dos sesiones/controladores y otros modos. Estos escenarios no invalidan que D2 esté integrado, pero sí limitan la conclusión operativa.
+La correlación de daño terminal y sus razones de resolución están instrumentadas. El smoke observó golpes Tank ordinarios, incapacitantes y mortales; se enlazaron señales con `damageId` y se verificaron aplicación única y los campos públicos indicados. Aún faltan hittable, transferencia durante impacto, víctima ya incapacitada, dos sesiones/controladores y otros modos.
 
-La traza de cierre E2 está integrada; el smoke observó un único forward de cierre ante un `round_end` repetido y probó rutas de sustitución síncrona/tardía. No se ha observado cada orden de cierre, señal Match reentrante ni el descarte de todas las clases de operación pendiente dentro del smoke documentado.
+La traza de cierre de ronda está integrada; el smoke observó un único forward de cierre ante un `round_end` repetido y probó rutas de sustitución síncrona/tardía. No se ha observado cada orden de cierre, señal Match reentrante ni el descarte de todas las clases de operación pendiente dentro del smoke documentado.
 
-Ninguna de las diez natives ni de los diez handlers de comandos listados está pendiente de contexto C3.
+Las diez natives y los diez handlers de comandos listados tienen contexto de traza.
 
 Esta cobertura es una traza diagnóstica parcial. El build valida SourcePawn; SRCDS permite observar callbacks anidados, transiciones y volumen real, y parte de esa observación ya consta en el smoke enlazado.

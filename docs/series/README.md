@@ -29,7 +29,7 @@ También es opcional. No forma parte del artefacto principal de `PlayerStats`.
 
 La detección de series sigue las reglas de lifecycle descritas en:
 
-- [l4d2-mode-lifecycle-business-rules.md](C:/GitHub/L4D2-Player-Stats/docs/l4d2-mode-lifecycle-business-rules.md)
+- [l4d2-mode-lifecycle-business-rules.md](../lifecycle/README.md)
 
 Comportamiento actual:
 
@@ -81,15 +81,8 @@ No hay persistencia, historial en disco ni archivo de largo plazo.
 
 Eso mantiene las filas survivor más relevantes cerca del tope sin introducir un score MVP separado.
 
-## Build
+## Compilación
 
-Comando de compilación de ejemplo:
-
-```powershell
-& 'C:\sourcemodAPI\addons\sourcemod\scripting\spcomp.exe' `
-  'C:\GitHub\L4D2-Player-Stats\addons\sourcemod\scripting\l4d2_player_stats_series.sp' `
-  '-oC:\SourcemodCompiled\l4d2_player_stats_series.smx' `
-  '-iC:\GitHub\L4D2-Player-Stats\addons\sourcemod\scripting\include' `
-  '-iC:\GitHub\L4D2-Player-Stats\addons\sourcemod\scripting' `
-  '-iC:\sourcemodAPI\addons\sourcemod\scripting\include'
-```
+Compila [`l4d2_player_stats_series.sp`](../../addons/sourcemod/scripting/l4d2_player_stats_series.sp) por separado con
+`spcomp`, los includes del repositorio y los de SourceMod. Consulta la
+[guía de compilación](../build/README.md).
