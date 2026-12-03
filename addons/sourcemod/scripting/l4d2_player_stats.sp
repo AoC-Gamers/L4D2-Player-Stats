@@ -7,6 +7,7 @@
 #include <colors>
 #include <console_table>
 #include <left4dhooks>
+#include <l4d2util_rounds>
 #include <l4d2util_stocks>
 #include <l4d2util_weapons>
 #include <l4d2_player_stats>

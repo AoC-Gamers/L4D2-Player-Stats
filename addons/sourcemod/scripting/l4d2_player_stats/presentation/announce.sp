@@ -712,7 +712,7 @@ bool Announce_RenderScavengePanel(int client = 0)
 
 	Format(line, sizeof(line), "%T", "PanelScavengeGoal", client > 0 ? client : LANG_SERVER, g_Round.meta.scavengeItemsGoal);
 	ConsolePanel_AddFooterLine(panel, line);
-	Format(line, sizeof(line), "%T", g_Round.meta.scavengeInSecondHalf ? "PanelScavengeHalfSecond" : "PanelScavengeHalfFirst", client > 0 ? client : LANG_SERVER);
+	Format(line, sizeof(line), "%T", g_Round.meta.inSecondHalf ? "PanelScavengeHalfSecond" : "PanelScavengeHalfFirst", client > 0 ? client : LANG_SERVER);
 	ConsolePanel_AddFooterLine(panel, line);
 	Format(line, sizeof(line), "%T", g_Round.meta.scavengeWentOvertime ? "PanelScavengeOvertimeYes" : "PanelScavengeOvertimeNo", client > 0 ? client : LANG_SERVER);
 	ConsolePanel_AddFooterLine(panel, line);

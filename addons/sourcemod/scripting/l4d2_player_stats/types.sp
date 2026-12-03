@@ -735,7 +735,7 @@ enum struct PlayerStatsRoundMetaData
 	bool hasBosses;
 	bool hasRoundHalves;
 	int scavengeRoundNumber;
-	bool scavengeInSecondHalf;
+	bool inSecondHalf;
 	int scavengeItemsGoal;
 	bool scavengeWentOvertime;
 	bool scavengeScoreTied;
@@ -765,7 +765,7 @@ enum struct PlayerStatsRoundMetaData
 		this.hasBosses = false;
 		this.hasRoundHalves = false;
 		this.scavengeRoundNumber = 0;
-		this.scavengeInSecondHalf = false;
+		this.inSecondHalf = false;
 		this.scavengeItemsGoal = 0;
 		this.scavengeWentOvertime = false;
 		this.scavengeScoreTied = false;

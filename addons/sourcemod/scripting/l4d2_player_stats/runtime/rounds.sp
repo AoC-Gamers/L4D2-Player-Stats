@@ -31,6 +31,7 @@ void Round_StartNewSnapshot(PlayerStatsModeContextData context, PlayerStatsLifec
 	g_Round.meta.active = true;
 	g_Round.meta.startedAt = GetGameTime();
 	Stats_ApplyModeContextToRoundMeta(g_Round.meta, context, policy);
+	g_Round.meta.inSecondHalf = g_Round.meta.hasRoundHalves && InSecondHalfOfRound();
 	Stats_RefreshScavengeRoundMetaState(g_Round.meta);
 	g_Round.meta.storedTankPercent = (g_Runtime.hasBossPercents && GetFeatureStatus(FeatureType_Native, "GetStoredTankPercent") != FeatureStatus_Unknown)
 		? GetStoredTankPercent()
@@ -53,7 +54,7 @@ void Round_StartNewSnapshot(PlayerStatsModeContextData context, PlayerStatsLifec
 		g_Round.meta.versusTeamSize,
 		g_Round.meta.siPoolMask,
 		g_Round.meta.scavengeRoundNumber,
-		g_Round.meta.scavengeInSecondHalf);
+		g_Round.meta.inSecondHalf);
 }
 
 bool Round_TryBootstrapCurrentModeRound(const char[] reason)
@@ -375,6 +376,8 @@ void Round_MarkLive(const char[] reason, int client = 0)
 		return;
 	}
 
+	// Pin the half before notifying consumers. End signals can arrive during a transition.
+	g_Round.meta.inSecondHalf = g_Round.meta.hasRoundHalves && InSecondHalfOfRound();
 	g_Runtime.roundLive = true;
 	Stats_PrimeCurrentRoundPlayers();
 	API_FireRoundLive(g_Round.meta.id);
@@ -507,7 +510,7 @@ void Round_FinalizeActiveSnapshot(const char[] reason, PlayerStatsRoundEndReason
 		pendingTankResolved,
 		pendingTankDiscarded,
 		g_Round.meta.scavengeRoundNumber,
-		g_Round.meta.scavengeInSecondHalf,
+		g_Round.meta.inSecondHalf,
 		Queries_GetTotalSurvivorSiDamage(),
 		g_Round.totals.survivorTotalCommonKills,
 		g_Round.totals.survivorTotalFF);
@@ -621,18 +624,11 @@ stock int Stats_GetScavengeRoundNumber()
 }
 
 
-stock bool Stats_IsScavengeSecondHalf()
-{
-	return Stats_IsMode(GAMEMODE_SCAVENGE) ? view_as<bool>(GameRules_GetProp("m_bInSecondHalfOfRound")) : false;
-}
-
-
 stock void Stats_RefreshScavengeRoundMetaState(PlayerStatsRoundMetaData meta)
 {
 	if (meta.baseMode != GAMEMODE_SCAVENGE)
 	{
 		meta.scavengeRoundNumber = 0;
-		meta.scavengeInSecondHalf = false;
 		meta.scavengeItemsGoal = 0;
 		meta.scavengeWentOvertime = false;
 		meta.scavengeScoreTied = false;
@@ -640,7 +636,6 @@ stock void Stats_RefreshScavengeRoundMetaState(PlayerStatsRoundMetaData meta)
 	}
 
 	meta.scavengeRoundNumber = Stats_GetScavengeRoundNumber();
-	meta.scavengeInSecondHalf = Stats_IsScavengeSecondHalf();
 	meta.scavengeItemsGoal = GameRules_GetProp("m_nScavengeItemsGoal");
 }
 
