@@ -25,7 +25,7 @@ void API_WriteRoundContextBlock(Handle kv)
 	KvSetNum(kv, "has_bosses", g_Round.meta.hasBosses ? 1 : 0);
 	KvSetNum(kv, "has_round_halves", g_Round.meta.hasRoundHalves ? 1 : 0);
 	KvSetNum(kv, "scavenge_round_number", g_Round.meta.scavengeRoundNumber);
-	KvSetNum(kv, "second_half", g_Round.meta.scavengeInSecondHalf ? 1 : 0);
+	KvSetNum(kv, "second_half", g_Round.meta.inSecondHalf ? 1 : 0);
 	KvSetNum(kv, "scavenge_items_goal", g_Round.meta.scavengeItemsGoal);
 	KvSetNum(kv, "scavenge_overtime", g_Round.meta.scavengeWentOvertime ? 1 : 0);
 	KvSetNum(kv, "scavenge_score_tied", g_Round.meta.scavengeScoreTied ? 1 : 0);

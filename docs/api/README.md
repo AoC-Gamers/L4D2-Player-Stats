@@ -146,13 +146,17 @@ Dentro del bloque `context`, el snapshot también expone metadata de lifecycle
 - `base_mode`
 - `has_bosses`
 - `has_round_halves`
+- `second_half`
 - `series_scope`
 - `round_start_signal`
 - `round_end_signal`
 - `restart_policy`
 
 `has_round_halves` deja explícito que los modos `player vs player` dividen la
-ronda en mitades con intercambio de bandos.
+ronda en mitades con intercambio de bandos. En Versus y Scavenge, `second_half`
+vale 0 en la primera mitad y 1 en la segunda. Stats lee la mitad del motor al
+abrir la ronda, la confirma al entrar en juego y la conserva al exportar el
+cierre. En los modos sin mitades vale 0.
 
 El native `PlayerStats_GetCurrentModeProperty(...)` existe para exponer un
 perfil compacto del modo actual sin obligar a leer `KeyValues`.
