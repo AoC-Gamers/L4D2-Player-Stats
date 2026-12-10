@@ -143,29 +143,60 @@ Si un consumidor bloquea la rehidratación automática:
 
 ## Tracking Sources
 
-El core usa un modelo híbrido:
+Cada contador tiene una regla para identificar el hecho, atribuirlo a sus
+participantes y elegir el valor que se acumula. Las fuentes se complementan
+cuando describen etapas distintas o cuando una de ellas aporta un campo que
+falta en las demás. Varias señales del mismo golpe pueden corroborarlo y dar
+lugar a un único crédito en ese contador.
 
-- `game events` para hechos estadísticos genéricos
-- `left4dhooks` para atribución fuerte y estados complejos
+| Estadística | Señal que escribe el contador | Información complementaria |
+|---|---|---|
+| Agarre de Smoker, pounce de Hunter y monta de Jockey | `tongue_grab`, `lunge_pounce` y `jockey_ride` confirman el contacto. | Se resuelven los userids y se comprueba la clase del atacante. Un `*_Post` del método también puede ocurrir cuando el motor rechaza el intento. |
+| Víctimas de vómito directo del Boomer | `L4D_OnVomitedUpon_Post` aporta víctima, atacante y si fue explosión. | La clase del atacante y el indicador de explosión delimitan este contador. `player_now_it.by_boomer` distingue la bilis del Boomer de la de un frasco en el contador de recursos. |
+| Incapacitación del superviviente | `L4D_OnIncapacitated_Post` aporta víctima y atacante para la ficha del superviviente. | `player_incapacitated_start` aporta el nombre del arma a la sesión del Tank en competitivo. Contabiliza la acción del controlador en esa sesión. |
+| Daño y precisión | `player_hurt` e `infected_hurt` aportan la cantidad observada y el tipo de daño. | `weapon_fire` resuelve el arma en las condiciones indicadas abajo. |
+| Habilidades importadas | Los forwards públicos de Player Skills incorporan la jugada clasificada. | Un pounce que califica como habilidad sigue aportando un solo contacto a la estadística básica del Hunter. |
 
-### Usar game events para
+Los eventos de muerte, curación, rescate y consumibles alimentan sus respectivos contadores. El ciclo de ronda combina señales de modo y los forwards de Left4DHooks descritos en la [guía de lifecycle](../lifecycle/README.md).
 
-- daño bruto
-- kills
-- common kills
-- FF
-- consumibles
-- arrojables
-- heals
-- revives
-- rescues
+### Qué daño se contabiliza
 
-### Usar left4dhooks para
+| Caso | Importe que usa Stats | Qué aportan las otras fuentes |
+|---|---|---|
+| Daño ordinario a un jugador | `player_hurt.dmg_health`, entero declarado por el evento. | El arma y la máscara de daño permiten clasificar el impacto. Una traza de SDKHooks puede mostrar el importe de la llamada antes de que el motor emita el evento. |
+| Daño a la Witch | `infected_hurt.amount`, tras comprobar que la entidad víctima es una Witch. | El userid identifica al atacante y `type` aporta la máscara de daño para decidir si el impacto entra también en precisión. |
+| Golpe terminal de un Tank en competitivo | La sesión usa la salud previa de la víctima cuando una captura de SDKHooks y la señal terminal identifican inequívocamente el golpe. | En `SDKHook_OnTakeDamage`, Stats lee el daño entrante y toma una muestra de salud. `player_hurt`, `player_incapacitated_start` o `player_death` permiten resolver la operación. Una señal posterior del mismo golpe solo puede completar el importe pendiente. |
 
-- incapacitations con mejor atribución
-- estados de control survivor
-- vomit attribution
-- señales de lifecycle más confiables
+En una traza local de Versus, un disparo de pistola llegó a
+`SDKHook_OnTakeDamage` con `138.87`. La sonda registró `138.00` en
+`OnTakeDamageAlive`, y el evento `player_hurt` declaró `dmg_health=138`.
+La salud pasó de 250 a 112. Para esa estadística corresponden los 138 del
+evento. El decimal de la primera llamada permite estudiar el procesamiento
+del disparo. Otros impactos, como el que incapacita con 4 de salud, requieren
+una regla distinta. [Correlación del daño del Tank](tank-damage.md) · [Diagnóstico y trazas](../diagnostics/README.md)
+
+**SDKHooks y SDKTools cumplen funciones distintas.** SDKHooks instala los
+callbacks de daño. El parámetro `damage` es un `float` de la llamada y la
+pérdida efectiva de salud requiere comparar estados compatibles. SDKTools
+ofrece consultas de trazas y reglas del juego. Por ejemplo, Stats usa
+`GameRules_GetProp` para leer la ronda y la meta de objetos de Scavenge.
+Estos datos describen el contexto de la partida y carecen de un importe de
+daño que se pueda acumular. [Entrada de SDKHooks](../../addons/sourcemod/scripting/l4d2_player_stats/inputs/sdkhooks.sp) · [Contexto de ronda](../../addons/sourcemod/scripting/l4d2_player_stats/runtime/rounds.sp) · [GameRules_GetProp](https://sm.alliedmods.net/new-api/sdktools_gamerules/GameRules_GetProp)
+
+### Atribución de precisión
+
+`player_hurt` aporta el daño de salud, el tipo de daño y el nombre del arma.
+`infected_hurt` identifica a la Witch por índice de entidad y al atacante
+por userid. Su cantidad es `amount` y su máscara de daño es `type`. Estos
+campos se contrastaron con `resource/modevents.res` del build de Steam
+26770911. [Emisión de daño a la Witch](https://github.com/3kh0/left-4-dead-2/blob/8def7b6f1a3c237c2d22f905ab73b24dc34b4b47/game/server/terror/zombiebot/witch/witchbody.cpp#L84-L111)
+
+Para acreditar un impacto de precisión se requiere daño de bala o perdigón.
+Cuando falta el nombre del arma, se utiliza el disparo registrado por
+`weapon_fire` para ese cliente en el mismo tick. Un arma identificada pero
+ajena a las familias de precisión queda fuera de sus contadores. El daño de
+combate se acumula también cuando el impacto procede de fuego, melee o una
+explosión. [Orden de disparo](https://github.com/3kh0/left-4-dead-2/blob/8def7b6f1a3c237c2d22f905ab73b24dc34b4b47/game/shared/terror/weapons/terrorgun.cpp#L836-L857) · [Tipos de munición](https://github.com/3kh0/left-4-dead-2/blob/8def7b6f1a3c237c2d22f905ab73b24dc34b4b47/game/shared/terror/terrorammodef.cpp#L59-L75)
 
 ## Kill Semantics
 

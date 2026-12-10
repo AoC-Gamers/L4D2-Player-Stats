@@ -97,46 +97,6 @@ stock bool IsWitchEntity(int entity)
 }
 
 
-stock PlayerStatsWeaponFamily Stats_GetWeaponFamily(const char[] weapon)
-{
-	if (weapon[0] == '\0')
-	{
-		return PlayerStatsWeaponFamily_None;
-	}
-
-	char normalized[64];
-	if (strncmp(weapon, "weapon_", 7, false) == 0)
-	{
-		strcopy(normalized, sizeof(normalized), weapon);
-	}
-	else
-	{
-		Format(normalized, sizeof(normalized), "weapon_%s", weapon);
-	}
-
-	switch (WeaponNameToId(normalized))
-	{
-		case WEPID_PUMPSHOTGUN, WEPID_AUTOSHOTGUN, WEPID_SHOTGUN_CHROME, WEPID_SHOTGUN_SPAS:
-		{
-			return PlayerStatsWeaponFamily_Shotgun;
-		}
-		case WEPID_SMG, WEPID_RIFLE, WEPID_SMG_SILENCED, WEPID_RIFLE_DESERT, WEPID_SMG_MP5, WEPID_RIFLE_AK47, WEPID_RIFLE_SG552, WEPID_RIFLE_M60:
-		{
-			return PlayerStatsWeaponFamily_SmgRifle;
-		}
-		case WEPID_HUNTING_RIFLE, WEPID_SNIPER_MILITARY, WEPID_SNIPER_AWP, WEPID_SNIPER_SCOUT:
-		{
-			return PlayerStatsWeaponFamily_Sniper;
-		}
-		case WEPID_PISTOL, WEPID_PISTOL_MAGNUM:
-		{
-			return PlayerStatsWeaponFamily_Pistol;
-		}
-	}
-
-	return PlayerStatsWeaponFamily_None;
-}
-
 stock PlayerStatsWeaponDetailType Stats_GetWeaponDetailType(const char[] weapon)
 {
 	if (weapon[0] == '\0')

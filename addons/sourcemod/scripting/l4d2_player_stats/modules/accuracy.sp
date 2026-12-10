@@ -3,24 +3,7 @@
 #endif
 #define _l4d2_player_stats_modules_accuracy_included
 
-PlayerStatsAccuracyApplyResult Accuracy_ApplyWitchHit(const StatsWitchDamageRecord record)
-{
-	if (!Stats_IsAccuracyEnabled())
-	{
-		return PlayerStatsAccuracy_Disabled;
-	}
-
-	if (!Stats_IsValidRoundSlot(record.roundSlot))
-	{
-		return PlayerStatsAccuracy_InvalidSlot;
-	}
-
-	Stats_RecordAccuracyHit(record.roundSlot, record.family, record.headshot);
-	Stats_RecordAccuracyDetailHit(record.roundSlot, record.detail, record.headshot);
-	return PlayerStatsAccuracy_Applied;
-}
-
-PlayerStatsAccuracyApplyResult Accuracy_ApplyPlayerHurtHit(int index, PlayerStatsWeaponFamily family, PlayerStatsWeaponDetailType detail, bool headshot)
+PlayerStatsAccuracyApplyResult Accuracy_ApplyHit(int index, PlayerStatsWeaponDetailType detail, bool headshot)
 {
 	if (!Stats_IsAccuracyEnabled())
 	{
@@ -32,7 +15,12 @@ PlayerStatsAccuracyApplyResult Accuracy_ApplyPlayerHurtHit(int index, PlayerStat
 		return PlayerStatsAccuracy_InvalidSlot;
 	}
 
-	Stats_RecordAccuracyHit(index, family, headshot);
+	if (detail == PlayerStatsWeaponDetail_None)
+	{
+		return PlayerStatsAccuracy_Unattributed;
+	}
+
+	Stats_RecordAccuracyHit(index, Stats_GetWeaponFamilyFromDetail(detail), headshot);
 	Stats_RecordAccuracyDetailHit(index, detail, headshot);
 	return PlayerStatsAccuracy_Applied;
 }
@@ -64,6 +52,7 @@ PlayerStatsShotRouteResult Accuracy_ApplyShot(const StatsShotRecord observation,
 
 	if (observation.weapon[0] == '\0')
 	{
+		Stats_SetLastWeapon(client, PlayerStatsWeaponDetail_None, -1);
 		return PlayerStatsShotRoute_EmptyWeapon;
 	}
 
@@ -73,14 +62,9 @@ PlayerStatsShotRouteResult Accuracy_ApplyShot(const StatsShotRecord observation,
 		return PlayerStatsShotRoute_NoSlot;
 	}
 
-	PlayerStatsWeaponFamily family = Stats_GetWeaponFamily(observation.weapon);
 	PlayerStatsWeaponDetailType detail = Stats_GetWeaponDetailType(observation.weapon);
-	if (family == PlayerStatsWeaponFamily_None && detail != PlayerStatsWeaponDetail_None)
-	{
-		family = Stats_GetWeaponFamilyFromDetail(detail);
-	}
-	Stats_SetLastWeaponFamily(client, family);
-	Stats_SetLastWeaponDetail(client, detail);
+	PlayerStatsWeaponFamily family = Stats_GetWeaponFamilyFromDetail(detail);
+	Stats_SetLastWeapon(client, detail, GetGameTickCount());
 	Stats_RecordAccuracyShot(index, family);
 	Stats_RecordAccuracyDetailShot(index, detail);
 

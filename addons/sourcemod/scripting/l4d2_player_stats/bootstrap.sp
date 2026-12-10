@@ -67,6 +67,9 @@ void Bootstrap_OnPluginStart()
 	HookEvent("infected_death", Event_InfectedDeath, EventHookMode_Post);
 	HookEvent("infected_hurt", Event_InfectedHurt, EventHookMode_Post);
 	HookEvent("weapon_fire", Event_WeaponFire, EventHookMode_Post);
+	HookEvent("tongue_grab", Event_TongueGrab, EventHookMode_Post);
+	HookEvent("lunge_pounce", Event_LungePounce, EventHookMode_Post);
+	HookEvent("jockey_ride", Event_JockeyRide, EventHookMode_Post);
 	HookEvent("player_now_it", Event_PlayerNowIt, EventHookMode_Post);
 	HookEvent("vomit_bomb_tank", Event_VomitBombTank, EventHookMode_Post);
 	HookEvent("zombie_ignited", Event_ZombieIgnited, EventHookMode_Post);

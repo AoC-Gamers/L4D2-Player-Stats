@@ -108,38 +108,12 @@ void Input_OnGameModeChange(int gamemode)
 	Round_RefreshLiveState();
 }
 
-PlayerStatsControlApplyResult Input_ControlTongueGrab(int victim, int attacker)
-{
-	StatsControlRecord observation;
-	Input_ReadControl(victim, attacker, false, PlayerStatsControl_TongueGrab, observation);
-	return Infected_ApplyControl(observation);
-}
-
-PlayerStatsControlApplyResult Input_ControlHunterPounce(int victim, int attacker)
-{
-	StatsControlRecord observation;
-	Input_ReadControl(victim, attacker, false, PlayerStatsControl_HunterPounce, observation);
-	return Infected_ApplyControl(observation);
-}
-
-PlayerStatsControlApplyResult Input_ControlJockeyRide(int victim, int attacker)
-{
-	StatsControlRecord observation;
-	Input_ReadControl(victim, attacker, false, PlayerStatsControl_JockeyRide, observation);
-	return Infected_ApplyControl(observation);
-}
-
 PlayerStatsControlApplyResult Input_ControlBoomerVomit(int victim, int attacker, bool boomerExplosion)
 {
 	StatsControlRecord observation;
-	Input_ReadControl(victim, attacker, boomerExplosion, PlayerStatsControl_BoomerVomit, observation);
-	return Infected_ApplyControl(observation);
-}
-
-void Input_ReadControl(int victim, int attacker, bool boomerExplosion, PlayerStatsControlType type, StatsControlRecord observation)
-{
-	observation.type = type;
+	observation.type = PlayerStatsControl_BoomerVomit;
 	observation.victim = victim;
 	observation.attacker = attacker;
 	observation.boomerExplosion = boomerExplosion;
+	return Infected_ApplyControl(observation);
 }

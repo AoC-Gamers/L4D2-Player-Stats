@@ -890,9 +890,9 @@ void Trace_ControlResult(StatsTraceContext context, PlayerStatsControlType type,
 	char source[32];
 	switch (type)
 	{
-		case PlayerStatsControl_TongueGrab: strcopy(source, sizeof(source), "tongue_grab_post");
-		case PlayerStatsControl_HunterPounce: strcopy(source, sizeof(source), "hunter_pounce_post");
-		case PlayerStatsControl_JockeyRide: strcopy(source, sizeof(source), "jockey_ride_post");
+		case PlayerStatsControl_TongueGrab: strcopy(source, sizeof(source), "tongue_grab");
+		case PlayerStatsControl_HunterPounce: strcopy(source, sizeof(source), "lunge_pounce");
+		case PlayerStatsControl_JockeyRide: strcopy(source, sizeof(source), "jockey_ride");
 		case PlayerStatsControl_BoomerVomit: strcopy(source, sizeof(source), "vomited_upon_post");
 		default: strcopy(source, sizeof(source), "infected_control_unknown");
 	}
