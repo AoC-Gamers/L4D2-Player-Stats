@@ -338,31 +338,19 @@ public void L4D_OnFirstSurvivorLeftSafeArea_Post(int client)
 	Trace_LifecycleResult(traceContext, "first_survivor_left_safe_area", before);
 }
 
-public void L4D_OnGrabWithTongue_Post(int victim, int attacker)
+public void Event_TongueGrab(Event event, const char[] name, bool dontBroadcast)
 {
-	StatsTraceContext traceContext;
-	traceContext = Trace_BeginSignal();
-	Stats_Debug(PlayerStatsDebug_Event, "[L4D_OnGrabWithTongue_Post] victim=%d attacker=%d", victim, attacker);
-	PlayerStatsControlApplyResult result = Input_ControlTongueGrab(victim, attacker);
-	Trace_ControlResult(traceContext, PlayerStatsControl_TongueGrab, result);
+	Input_PinEvent(event, PlayerStatsControl_TongueGrab);
 }
 
-public void L4D_OnPouncedOnSurvivor_Post(int victim, int attacker)
+public void Event_LungePounce(Event event, const char[] name, bool dontBroadcast)
 {
-	StatsTraceContext traceContext;
-	traceContext = Trace_BeginSignal();
-	Stats_Debug(PlayerStatsDebug_Event, "[L4D_OnPouncedOnSurvivor_Post] victim=%d attacker=%d", victim, attacker);
-	PlayerStatsControlApplyResult result = Input_ControlHunterPounce(victim, attacker);
-	Trace_ControlResult(traceContext, PlayerStatsControl_HunterPounce, result);
+	Input_PinEvent(event, PlayerStatsControl_HunterPounce);
 }
 
-public void L4D2_OnJockeyRide_Post(int victim, int attacker)
+public void Event_JockeyRide(Event event, const char[] name, bool dontBroadcast)
 {
-	StatsTraceContext traceContext;
-	traceContext = Trace_BeginSignal();
-	Stats_Debug(PlayerStatsDebug_Event, "[L4D2_OnJockeyRide_Post] victim=%d attacker=%d", victim, attacker);
-	PlayerStatsControlApplyResult result = Input_ControlJockeyRide(victim, attacker);
-	Trace_ControlResult(traceContext, PlayerStatsControl_JockeyRide, result);
+	Input_PinEvent(event, PlayerStatsControl_JockeyRide);
 }
 
 public void L4D_OnVomitedUpon_Post(int victim, int attacker, bool boomerExplosion)

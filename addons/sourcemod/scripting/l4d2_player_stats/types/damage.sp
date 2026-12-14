@@ -26,7 +26,8 @@ enum PlayerStatsAccuracyApplyResult
 	PlayerStatsAccuracy_NotEvaluated = 0,
 	PlayerStatsAccuracy_Applied,
 	PlayerStatsAccuracy_Disabled,
-	PlayerStatsAccuracy_InvalidSlot
+	PlayerStatsAccuracy_InvalidSlot,
+	PlayerStatsAccuracy_Unattributed
 }
 
 enum PlayerStatsWitchCombatResult
@@ -61,8 +62,8 @@ enum struct StatsInfectedHurtObservation
 	int attackerClient;
 	int amount;
 	int hitgroup;
+	int damageType;
 	bool validPayload;
-	char weapon[64];
 }
 
 enum struct StatsPlayerHurtObservation
@@ -73,6 +74,7 @@ enum struct StatsPlayerHurtObservation
 	int attackerUserid;
 	int attackerClient;
 	int damage;
+	int damageType;
 	int hitgroup;
 	char weapon[64];
 }
@@ -104,7 +106,6 @@ enum struct StatsWitchDamageRecord
 	int amount;
 	int roundSlot;
 	bool headshot;
-	PlayerStatsWeaponFamily family;
 	PlayerStatsWeaponDetailType detail;
 }
 

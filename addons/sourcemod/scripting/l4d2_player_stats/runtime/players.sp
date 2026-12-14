@@ -13,32 +13,12 @@ stock void Stats_ResetRuntimeMappings()
 	for (int client = 0; client < L4D2_PLAYER_STATS_MAX_PLAYERS; client++)
 	{
 		g_Runtime.playerSlotByClient[client] = -1;
-		g_Runtime.lastWeaponFamilyByClient[client] = PlayerStatsWeaponFamily_None;
 		g_Runtime.lastWeaponDetailByClient[client] = PlayerStatsWeaponDetail_None;
+		g_Runtime.lastWeaponFireTick[client] = -1;
 	}
 }
 
-stock void Stats_SetLastWeaponFamily(int client, PlayerStatsWeaponFamily family)
-{
-	if (client <= 0 || client >= L4D2_PLAYER_STATS_MAX_PLAYERS)
-	{
-		return;
-	}
-
-	g_Runtime.lastWeaponFamilyByClient[client] = family;
-}
-
-stock PlayerStatsWeaponFamily Stats_GetLastWeaponFamily(int client)
-{
-	if (client <= 0 || client >= L4D2_PLAYER_STATS_MAX_PLAYERS)
-	{
-		return PlayerStatsWeaponFamily_None;
-	}
-
-	return g_Runtime.lastWeaponFamilyByClient[client];
-}
-
-stock void Stats_SetLastWeaponDetail(int client, PlayerStatsWeaponDetailType detail)
+stock void Stats_SetLastWeapon(int client, PlayerStatsWeaponDetailType detail, int tick)
 {
 	if (client <= 0 || client >= L4D2_PLAYER_STATS_MAX_PLAYERS)
 	{
@@ -46,11 +26,13 @@ stock void Stats_SetLastWeaponDetail(int client, PlayerStatsWeaponDetailType det
 	}
 
 	g_Runtime.lastWeaponDetailByClient[client] = detail;
+	g_Runtime.lastWeaponFireTick[client] = tick;
 }
 
-stock PlayerStatsWeaponDetailType Stats_GetLastWeaponDetail(int client)
+stock PlayerStatsWeaponDetailType Stats_GetWeaponFiredThisTick(int client)
 {
-	if (client <= 0 || client >= L4D2_PLAYER_STATS_MAX_PLAYERS)
+	if (client <= 0 || client >= L4D2_PLAYER_STATS_MAX_PLAYERS
+		|| g_Runtime.lastWeaponFireTick[client] != GetGameTickCount())
 	{
 		return PlayerStatsWeaponDetail_None;
 	}
@@ -145,8 +127,7 @@ stock void Stats_ClearSlotRuntimeBindings(int slot)
 		}
 
 		Stats_ClearClientRuntimeBinding(client);
-		g_Runtime.lastWeaponFamilyByClient[client] = PlayerStatsWeaponFamily_None;
-		g_Runtime.lastWeaponDetailByClient[client] = PlayerStatsWeaponDetail_None;
+		Stats_SetLastWeapon(client, PlayerStatsWeaponDetail_None, -1);
 	}
 }
 
@@ -289,8 +270,7 @@ stock void Stats_OnClientPutInServer(int client)
 		return;
 	}
 
-	Stats_SetLastWeaponFamily(client, PlayerStatsWeaponFamily_None);
-	Stats_SetLastWeaponDetail(client, PlayerStatsWeaponDetail_None);
+	Stats_SetLastWeapon(client, PlayerStatsWeaponDetail_None, -1);
 
 	int slot = Stats_FindPersistentSlotForClient(client);
 	if (slot != -1)
@@ -314,8 +294,7 @@ stock void Stats_OnClientDisconnect(int client)
 	}
 
 	Stats_ClearClientRuntimeBinding(client);
-	g_Runtime.lastWeaponFamilyByClient[client] = PlayerStatsWeaponFamily_None;
-	g_Runtime.lastWeaponDetailByClient[client] = PlayerStatsWeaponDetail_None;
+	Stats_SetLastWeapon(client, PlayerStatsWeaponDetail_None, -1);
 }
 
 /**

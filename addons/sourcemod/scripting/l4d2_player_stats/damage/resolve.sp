@@ -3,6 +3,17 @@
 #endif
 #define _l4d2_player_stats_damage_resolve_included
 
+PlayerStatsWeaponDetailType Damage_ResolveShotWeapon(int attacker, int damageType, const char[] weapon = "")
+{
+	if ((damageType & (DMG_BULLET | DMG_BUCKSHOT)) == 0)
+	{
+		return PlayerStatsWeaponDetail_None;
+	}
+
+	// FireBullet emits weapon_fire before tracing the shot. Only an unnamed hit needs that context.
+	return weapon[0] != '\0' ? Stats_GetWeaponDetailType(weapon) : Stats_GetWeaponFiredThisTick(attacker);
+}
+
 PlayerStatsWitchHurtResolveResult Damage_ResolveWitchHurt(const StatsInfectedHurtObservation observation, StatsWitchDamageRecord record)
 {
 	if (!Stats_IsRoundLive())
@@ -49,17 +60,8 @@ PlayerStatsWitchHurtResolveResult Damage_ResolveWitchHurt(const StatsInfectedHur
 	record.attackerClient = attacker;
 	record.amount = observation.amount;
 	record.roundSlot = index;
-	record.headshot = observation.hitgroup == 1;
-	record.family = Stats_GetWeaponFamily(observation.weapon);
-	record.detail = Stats_GetWeaponDetailType(observation.weapon);
-	if (record.family == PlayerStatsWeaponFamily_None)
-	{
-		record.family = Stats_GetLastWeaponFamily(attacker);
-	}
-	if (record.detail == PlayerStatsWeaponDetail_None)
-	{
-		record.detail = Stats_GetLastWeaponDetail(attacker);
-	}
+	record.headshot = observation.hitgroup == HITGROUP_HEAD;
+	record.detail = Damage_ResolveShotWeapon(attacker, observation.damageType);
 
 	return PlayerStatsWitchHurt_Ready;
 }
@@ -77,18 +79,8 @@ PlayerStatsDamageRouteResult Damage_ProcessSurvivorOutgoing(const StatsPlayerHur
 		return PlayerStatsDamageRoute_NoSlot;
 	}
 
-	PlayerStatsWeaponFamily family = Stats_GetWeaponFamily(observation.weapon);
-	PlayerStatsWeaponDetailType detail = Stats_GetWeaponDetailType(observation.weapon);
-	if (family == PlayerStatsWeaponFamily_None)
-	{
-		family = Stats_GetLastWeaponFamily(observation.attackerClient);
-	}
-	if (detail == PlayerStatsWeaponDetail_None)
-	{
-		detail = Stats_GetLastWeaponDetail(observation.attackerClient);
-	}
-
-	Accuracy_ApplyPlayerHurtHit(index, family, detail, observation.hitgroup == 1);
+	PlayerStatsWeaponDetailType detail = Damage_ResolveShotWeapon(observation.attackerClient, observation.damageType, observation.weapon);
+	Accuracy_ApplyHit(index, detail, observation.hitgroup == HITGROUP_HEAD);
 	return Combat_ApplySurvivorDamage(observation, index);
 }
 

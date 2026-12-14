@@ -62,6 +62,18 @@ void Input_PlayerSpawn(Event event)
 	Damage_AdvanceTankVictimLife(client, userid, "player_spawn");
 }
 
+void Input_PinEvent(Event event, PlayerStatsControlType type)
+{
+	StatsTraceContext traceContext;
+	traceContext = Trace_BeginSignal();
+	StatsControlRecord observation;
+	observation.type = type;
+	observation.attacker = GetClientOfUserId(event.GetInt("userid"));
+	observation.victim = GetClientOfUserId(event.GetInt("victim"));
+	PlayerStatsControlApplyResult result = Infected_ApplyControl(observation);
+	Trace_ControlResult(traceContext, type, result);
+}
+
 void Input_IncapacitatedPost(int victim, int attacker)
 {
 	StatsIncapacitationObservation observation;
@@ -220,7 +232,7 @@ StatsWitchHurtResult Input_InfectedHurt(Event event, StatsTraceContext traceCont
 		return result;
 	}
 
-	result.accuracy = Accuracy_ApplyWitchHit(record);
+	result.accuracy = Accuracy_ApplyHit(record.roundSlot, record.detail, record.headshot);
 	result.combat = Combat_ApplyWitchDamage(record);
 	Trace_WitchResult(traceContext, observation.entity, result);
 	return result;
@@ -233,8 +245,8 @@ void Input_ReadInfectedHurt(Event event, StatsInfectedHurtObservation observatio
 	observation.attackerClient = 0;
 	observation.amount = 0;
 	observation.hitgroup = 0;
+	observation.damageType = 0;
 	observation.validPayload = event != null;
-	observation.weapon[0] = '\0';
 
 	if (event == null)
 	{
@@ -249,7 +261,7 @@ void Input_ReadInfectedHurt(Event event, StatsInfectedHurtObservation observatio
 	}
 	observation.amount = event.GetInt("amount");
 	observation.hitgroup = event.GetInt("hitgroup");
-	event.GetString("weapon", observation.weapon, sizeof(observation.weapon));
+	observation.damageType = event.GetInt("type");
 }
 
 void Input_ReadPlayerHurt(Event event, StatsPlayerHurtObservation observation)
@@ -260,6 +272,7 @@ void Input_ReadPlayerHurt(Event event, StatsPlayerHurtObservation observation)
 	observation.attackerUserid = 0;
 	observation.attackerClient = 0;
 	observation.damage = 0;
+	observation.damageType = 0;
 	observation.hitgroup = 0;
 	observation.weapon[0] = '\0';
 
@@ -273,6 +286,7 @@ void Input_ReadPlayerHurt(Event event, StatsPlayerHurtObservation observation)
 	observation.attackerUserid = event.GetInt("attacker");
 	observation.attackerClient = GetClientOfUserId(observation.attackerUserid);
 	observation.damage = event.GetInt("dmg_health");
+	observation.damageType = event.GetInt("type");
 	observation.hitgroup = event.GetInt("hitgroup");
 	event.GetString("weapon", observation.weapon, sizeof(observation.weapon));
 }

@@ -78,7 +78,16 @@ PlayerStatsControlApplyResult Infected_ApplyControl(const StatsControlRecord obs
 		return PlayerStatsControlApply_InvalidVictim;
 	}
 
-	if (!IsValidInfected(observation.attacker))
+	L4D2ZombieClassType expectedClass;
+	switch (observation.type)
+	{
+		case PlayerStatsControl_TongueGrab: expectedClass = L4D2ZombieClass_Smoker;
+		case PlayerStatsControl_HunterPounce: expectedClass = L4D2ZombieClass_Hunter;
+		case PlayerStatsControl_JockeyRide: expectedClass = L4D2ZombieClass_Jockey;
+		case PlayerStatsControl_BoomerVomit: expectedClass = L4D2ZombieClass_Boomer;
+		default: return PlayerStatsControlApply_InvalidObservation;
+	}
+	if (!IsValidZombieClass(observation.attacker, expectedClass))
 	{
 		return PlayerStatsControlApply_InvalidAttacker;
 	}
@@ -114,10 +123,6 @@ PlayerStatsControlApplyResult Infected_ApplyControl(const StatsControlRecord obs
 			g_Round.players[index].pressure.boomerVomitVictims++;
 			g_Round.players[index].infectedSupport.boomerVomitVictims++;
 			g_Round.totals.infectedTotalBoomerVomitVictims++;
-		}
-		default:
-		{
-			return PlayerStatsControlApply_InvalidObservation;
 		}
 	}
 

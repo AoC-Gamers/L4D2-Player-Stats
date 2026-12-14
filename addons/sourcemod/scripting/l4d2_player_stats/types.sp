@@ -1173,8 +1173,8 @@ enum struct PlayerStatsRuntimeState
 	int playerSlotByClient[L4D2_PLAYER_STATS_MAX_PLAYERS];
 	int tankLifeUseridByClient[L4D2_PLAYER_STATS_MAX_PLAYERS];
 	int tankLifeEpochByClient[L4D2_PLAYER_STATS_MAX_PLAYERS];
-	PlayerStatsWeaponFamily lastWeaponFamilyByClient[L4D2_PLAYER_STATS_MAX_PLAYERS];
 	PlayerStatsWeaponDetailType lastWeaponDetailByClient[L4D2_PLAYER_STATS_MAX_PLAYERS];
+	int lastWeaponFireTick[L4D2_PLAYER_STATS_MAX_PLAYERS];
 
 	/**
 	 * @brief Resets runtime flags and client-to-slot mappings.
@@ -1212,8 +1212,8 @@ enum struct PlayerStatsRuntimeState
 			this.playerSlotByClient[client] = -1;
 			this.tankLifeUseridByClient[client] = 0;
 			this.tankLifeEpochByClient[client] = 0;
-			this.lastWeaponFamilyByClient[client] = PlayerStatsWeaponFamily_None;
 			this.lastWeaponDetailByClient[client] = PlayerStatsWeaponDetail_None;
+			this.lastWeaponFireTick[client] = -1;
 		}
 	}
 }

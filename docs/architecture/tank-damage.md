@@ -1,7 +1,8 @@
 # Correlación del daño causado por Tank
 
-`SDKHook_OnTakeDamage` aporta el daño entrante y la salud previa, incluida
-la parte entera de `m_healthBuffer`. Stats correlaciona el hook con
+En `SDKHook_OnTakeDamage`, Stats recibe el daño entrante como `float` y lee
+la salud previa de la víctima, incluida la parte entera de `m_healthBuffer`.
+Stats correlaciona la captura con
 `player_hurt`, `player_incapacitated_start` y `player_death` según las señales
 disponibles para el impacto.
 
@@ -18,6 +19,12 @@ Una captura se invalida cuando cambia la vida, userid, ronda, mapa o sesión, al
 Las pruebas parciales en SRCDS observaron golpes ordinarios, una incapacidad
 sin `player_hurt` y una muerte directa con `player_hurt` y `player_death`.
 Las señales correlacionadas de cada golpe llegaron en el mismo tick.
+
+En la prueba de incapacidad en Versus, cuatro puñetazos acreditaron 96
+puntos. En el quinto, SDKHooks recibió `24.0` con 4 de salud previa y sin
+salud temporal. Llegó `player_incapacitated_start` para esa misma víctima
+y ese Tank. El quinto golpe acreditó 4, para un total de 100 de daño,
+5 puñetazos y 1 incapacitación. [Resultados de la prueba](../diagnostics/README.md)
 
 Las señales que caen fuera del tick se descartan con razón. Si `player_hurt`
 llega antes de SDK y la salud previa ya no está disponible, el importe
