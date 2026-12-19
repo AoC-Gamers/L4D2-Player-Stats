@@ -21,6 +21,7 @@ PlayerStatsRoundEndReasonType g_PendingMatchEndReason = PlayerStatsRoundEndReaso
 void Round_StartNewSnapshot(PlayerStatsModeContextData context, PlayerStatsLifecyclePolicyData policy)
 {
 	Substitutions_InvalidatePendingTransitions();
+	DamageReport_ResetAll();
 	g_Round.Reset();
 	g_bRoundClosing = false;
 	g_RoundLifecyclePhase = StatsRoundLifecyclePhase_Open;
@@ -89,6 +90,7 @@ void Round_ResetAll(const char[] reason = "unspecified")
 		g_Round.meta.active,
 		g_Runtime.roundLive);
 	Substitutions_InvalidatePendingTransitions();
+	DamageReport_ResetAll();
 	g_Round.Reset();
 	g_bRoundClosing = false;
 	g_RoundLifecyclePhase = StatsRoundLifecyclePhase_Idle;
@@ -598,7 +600,12 @@ void Round_FinalizeActiveSnapshot(const char[] reason, PlayerStatsRoundEndReason
 	if (broadcast && Stats_IsTrackingAnnounceEnabled())
 	{
 		Stats_Debug(PlayerStatsDebug_Core, "Round presentation dispatch. round=%d end_type=%d", finalizedRoundId, endType);
-		if (Announce_BroadcastRoundSummary())
+		if (Duel_IsEnabled() && Stats_IsTrackingEnabled())
+		{
+			Announce_BroadcastDuel();
+			Announce_BroadcastAutomaticRoundPanelsToHumans();
+		}
+		else if (Announce_BroadcastRoundSummary())
 		{
 			Announce_BroadcastAutomaticRoundPanelsToHumans();
 		}

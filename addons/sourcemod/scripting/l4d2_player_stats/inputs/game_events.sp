@@ -59,7 +59,16 @@ void Input_PlayerSpawn(Event event)
 		return;
 	}
 
+	DamageReport_ResetInfected(client);
 	Damage_AdvanceTankVictimLife(client, userid, "player_spawn");
+}
+
+void Event_DamageReportPin(Event event, const char[] name, bool dontBroadcast)
+{
+	if (g_cvDamageReport.BoolValue)
+	{
+		DamageReport_OnPin(GetClientOfUserId(event.GetInt("userid")), GetClientOfUserId(event.GetInt("victim")), false);
+	}
 }
 
 void Input_PinEvent(Event event, PlayerStatsControlType type)
@@ -72,6 +81,7 @@ void Input_PinEvent(Event event, PlayerStatsControlType type)
 	observation.victim = GetClientOfUserId(event.GetInt("victim"));
 	PlayerStatsControlApplyResult result = Infected_ApplyControl(observation);
 	Trace_ControlResult(traceContext, type, result);
+	DamageReport_OnPin(observation.attacker, observation.victim, type == PlayerStatsControl_TongueGrab);
 }
 
 void Input_IncapacitatedPost(int victim, int attacker)
@@ -198,6 +208,8 @@ void Input_ReadWeaponFire(Event event, StatsShotRecord observation)
 {
 	observation.userid = 0;
 	observation.client = 0;
+	observation.weaponId = 0;
+	observation.count = 0;
 	observation.validPayload = false;
 	observation.weapon[0] = '\0';
 
@@ -207,6 +219,11 @@ void Input_ReadWeaponFire(Event event, StatsShotRecord observation)
 	}
 
 	observation.userid = event.GetInt("userid");
+	if (Duel_IsEnabled())
+	{
+		observation.weaponId = event.GetInt("weaponid");
+		observation.count = event.GetInt("count");
+	}
 	observation.validPayload = observation.userid > 0;
 	if (observation.validPayload)
 	{
@@ -223,6 +240,10 @@ StatsWitchHurtResult Input_InfectedHurt(Event event, StatsTraceContext traceCont
 	StatsWitchHurtResult result;
 
 	Input_ReadInfectedHurt(event, observation);
+	if (Duel_IsEnabled() && Stats_IsRoundLive() && IsValidSurvivor(observation.attackerClient))
+	{
+		Duel_RecordHit(observation.attackerUserid, observation.damageType, observation.amount, observation.entity);
+	}
 	result.resolution = Damage_ResolveWitchHurt(observation, record);
 	result.accuracy = PlayerStatsAccuracy_NotEvaluated;
 	result.combat = PlayerStatsWitchCombat_NotEvaluated;

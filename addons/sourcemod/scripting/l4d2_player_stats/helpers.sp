@@ -24,7 +24,7 @@ stock bool Stats_IsSkillTypeEnabledInCurrentMode(L4D2ApiSkillType type)
 		{
 			return Stats_IsCompetitiveMode() ? Stats_IsVersusSpecialLimitEnabled(L4D2ZombieClass_Smoker) : true;
 		}
-		case L4D2ApiSkill_JockeyHighPounce:
+		case L4D2ApiSkill_JockeyHighLeap:
 		{
 			return Stats_IsCompetitiveMode() ? Stats_IsVersusSpecialLimitEnabled(L4D2ZombieClass_Jockey) : true;
 		}
