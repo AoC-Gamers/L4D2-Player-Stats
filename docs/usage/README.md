@@ -21,11 +21,15 @@ Al finalizar la ronda, el plugin muestra el resumen MVP/LVP en el chat por defec
 El [acompañante de Series](../series/README.md) agrega snapshots de varias
 rondas por misión o mapa. Se compila por separado.
 
+## Daño al ser atrapado
+
+`sm_stats_damage_report` vale `0` por defecto. Para sustituir `l4d2_nosey_parker.smx`, retira su carga y añade `confogl_addcvar sm_stats_damage_report 1` en el perfil. Instala ambos plugins 1.2.0 y las traducciones de Stats. Con el seguimiento y los anuncios habilitados, el superviviente recibe en privado el daño que hizo al Hunter, Jockey, Charger o Smoker que lo atrapó. El Smoker requiere estrangulación o arrastre sostenido. Solo se anuncia daño nuevo, respetando `z_ghost_delay_min`. Si falta la API de Skills, se omite el aviso. Es independiente de `sm_stats_1v1`.
+
 ## Informe 1v1
 
 Los modos 1v1 usan el resumen habitual por defecto. Para activar el informe en un perfil de Versus o Scavenge con `survivor_limit 1` y `z_max_player_zombies 1`, añade `confogl_addcvar sm_stats_1v1 1` al CFG individual del perfil. El informe sustituye el anuncio automático de MVP/LVP en el chat. Las tablas de consola y `!mvp` siguen disponibles. Actualiza el SMX y las traducciones juntos y retira la carga de `1v1_skeetstats.smx` para evitar duplicados.
 
-`!skeets` muestra los totales del lado superviviente, incluso si hay un reemplazo. Actualiza también Player Skills a 1.1.0. Stats usa `properties/hunter_pounce_kill` de `HunterSkeet` o `HunterKill` y el evento `HunterDeadstop` después de descartar duplicados. Si falta la biblioteca Player Skills, se omite la línea de skeets. Cada disparo o golpe puede acertar una vez y los perdigones se estiman por daño.
+`!skeets` muestra los totales del lado superviviente, incluso si hay un reemplazo. Usa Player Skills 1.1.0 o posterior. Stats usa `properties/hunter_pounce_kill` de `HunterSkeet` o `HunterKill` y el evento `HunterDeadstop` después de descartar duplicados. Si falta la biblioteca Player Skills, se omite la línea de skeets. Cada disparo o golpe puede acertar una vez y los perdigones se estiman por daño.
 
 | ConVar | Inicial | Efecto |
 |---|---|---|
