@@ -12,6 +12,8 @@
 
 ### Desarrollo
 
+- Se retiró la copia local del catálogo de eventos de L4D2.
+
 - En Linux local, `make deps-smx` reutiliza una caché compartida de paquetes de SourceMod.
 
 - El ZIP instalable se valida mediante Make y excluye los diagnósticos y los manifiestos del build.
